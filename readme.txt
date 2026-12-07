@@ -1,0 +1,13 @@
+=== Fris Projecten ===
+Version: 1.0.0
+
+Projecten (portfolio) voor de ZZP-sites van Fris Online.
+
+* Post type "project" op /projecten/<naam>/ (geen archief: het overzicht is een gewone pagina /projecten/).
+* Taxonomieën "dienst" en "locatie": niet openbaar, alleen om te filteren.
+* Velden (ACF-invoerscherm, ook via REST 'meta'): fp_intro, fp_opdrachtgever, fp_jaar, fp_resultaat, fp_quote, fp_quote_naam, fp_oude_url.
+* Term-veld fp_pagina: koppelt een dienst/locatie aan een pagina (leeg = pagina met dezelfde slug).
+* GenerateBlocks-query met data-fp="alle" of "auto" (zie includes/class-query.php); sectie met data-fp="sectie" verdwijnt als er geen projecten zijn.
+* 301 van fp_oude_url naar het project.
+
+Updates: release met fris-bouwset/tools/plugin-release.py ../fris-projecten --github=FrisOnline/fris-projecten

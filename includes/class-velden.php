@@ -1,0 +1,99 @@
+<?php
+/**
+ * Velden per project en per term.
+ * - Meta wordt altijd geregistreerd (REST 'meta'), zodat de bouwset/import ze kan vullen, ook zonder ACF.
+ * - ACF (gratis of Pro) geeft het invoerscherm; de veldgroepen staan hier in code, dus overal gelijk.
+ * Veldnaam = metasleutel, dus GenerateBlocks leest ze met {{post_meta key:fp_intro}}.
+ */
+defined( 'ABSPATH' ) || exit;
+
+class Fris_Projecten_Velden {
+
+	const POST = array(
+		'fp_intro'        => array( 'Korte intro', 'textarea', 'Eén of twee zinnen voor de projectkaart op dienst- en locatiepagina\'s (max. ~160 tekens).' ),
+		'fp_opdrachtgever'=> array( 'Opdrachtgever', 'text', 'Optioneel. Alleen invullen als de klant dat goedvindt.' ),
+		'fp_jaar'         => array( 'Jaar', 'text', 'Bijvoorbeeld 2025.' ),
+		'fp_resultaat'    => array( 'Resultaat', 'textarea', 'Wat het opleverde, in een paar zinnen. Alleen echte resultaten.' ),
+		'fp_quote'        => array( 'Klantquote', 'textarea', 'Optioneel: letterlijke uitspraak van de klant.' ),
+		'fp_quote_naam'   => array( 'Naam bij de quote', 'text', 'Bijvoorbeeld "Familie de Vries, Gouda".' ),
+		'fp_oude_url'     => array( 'Oude URL', 'url', 'Adres van dit project op de vorige website. Wordt automatisch 301-doorgestuurd naar deze pagina.' ),
+	);
+
+	public static function init() {
+		add_action( 'init', array( __CLASS__, 'meta' ) );
+		add_action( 'acf/init', array( __CLASS__, 'acf' ) );
+		add_action( 'admin_notices', array( __CLASS__, 'melding' ) );
+	}
+
+	public static function meta() {
+		foreach ( array_keys( self::POST ) as $k ) {
+			register_post_meta( 'project', $k, array(
+				'type'          => 'string',
+				'single'        => true,
+				'show_in_rest'  => true,
+				'auth_callback' => function () { return current_user_can( 'edit_posts' ); },
+			) );
+		}
+		foreach ( array( 'dienst', 'locatie' ) as $tax ) {
+			register_term_meta( $tax, 'fp_pagina', array(
+				'type'          => 'integer',
+				'single'        => true,
+				'show_in_rest'  => true,
+				'auth_callback' => function () { return current_user_can( 'manage_categories' ); },
+			) );
+		}
+	}
+
+	public static function acf() {
+		if ( ! function_exists( 'acf_add_local_field_group' ) ) {
+			return;
+		}
+		$velden = array();
+		foreach ( self::POST as $k => $v ) {
+			$veld = array( 'key' => 'field_' . $k, 'name' => $k, 'label' => $v[0], 'type' => $v[1], 'instructions' => $v[2] );
+			if ( 'textarea' === $v[1] ) {
+				$veld['rows']      = 'fp_intro' === $k ? 2 : 4;
+				$veld['new_lines'] = '';
+			}
+			if ( 'fp_intro' === $k ) {
+				$veld['maxlength'] = 200;
+			}
+			$velden[] = $veld;
+		}
+		acf_add_local_field_group( array(
+			'key'          => 'group_fris_projecten',
+			'title'        => 'Projectgegevens',
+			'fields'       => $velden,
+			'location'     => array( array( array( 'param' => 'post_type', 'operator' => '==', 'value' => 'project' ) ) ),
+			'position'     => 'normal',
+			'style'        => 'default',
+			'show_in_rest' => 1,
+		) );
+		acf_add_local_field_group( array(
+			'key'          => 'group_fris_projecten_term',
+			'title'        => 'Koppeling',
+			'fields'       => array( array(
+				'key'           => 'field_fp_pagina',
+				'name'          => 'fp_pagina',
+				'label'         => 'Pagina op de site',
+				'type'          => 'post_object',
+				'post_type'     => array( 'page' ),
+				'return_format' => 'id',
+				'allow_null'    => 1,
+				'instructions'  => 'De dienst- of locatiepagina waarop projecten met deze term verschijnen. Leeg = de pagina met dezelfde slug.',
+			) ),
+			'location'     => array(
+				array( array( 'param' => 'taxonomy', 'operator' => '==', 'value' => 'dienst' ) ),
+				array( array( 'param' => 'taxonomy', 'operator' => '==', 'value' => 'locatie' ) ),
+			),
+			'show_in_rest' => 1,
+		) );
+	}
+
+	public static function melding() {
+		$s = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		if ( $s && 'project' === $s->post_type && ! function_exists( 'acf_add_local_field_group' ) ) {
+			echo '<div class="notice notice-warning"><p><strong>Fris Projecten:</strong> activeer Advanced Custom Fields om de projectvelden (intro, jaar, resultaat, quote) te kunnen invullen.</p></div>';
+		}
+	}
+}
