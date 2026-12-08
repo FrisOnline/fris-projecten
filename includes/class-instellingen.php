@@ -14,6 +14,8 @@ class Fris_Projecten_Instellingen {
 	public static function velden() {
 		return array(
 			'header'        => array( 'Type header', 'compact', 'Compact: foto naast de tekst. Visueel: foto over de hele breedte achter de titel (alleen als de foto minstens 1400px breed is, anders automatisch compact). Per project te overschrijven.' ),
+			'layout'        => array( 'Layout projectkaarten', 'kaart', 'Hoe "meer projecten" onder een project eruitziet. Zelfde keuzes als de projectsecties in de bouwset (die zet dit bij de import).' ),
+			'bekijk'        => array( 'Linktekst (lijst)', 'Bekijk project', 'Alleen bij layout lijst.' ),
 			'fotos'         => array( 'Titel fotosectie', "Foto's van dit project", 'Boven de carrousel. Per project te overschrijven.' ),
 			'meer'          => array( 'Titel meer projecten', 'Meer projecten', 'Boven de andere projecten met dezelfde dienst.' ),
 			'resultaat'     => array( 'Titel resultaat', 'Het resultaat', '' ),
@@ -58,6 +60,8 @@ class Fris_Projecten_Instellingen {
 			$v = isset( $in[ $k ] ) ? trim( wp_unslash( (string) $in[ $k ] ) ) : '';
 			if ( 'header' === $k ) {
 				$v = in_array( $v, array( 'compact', 'visueel' ), true ) ? $v : '';
+			} elseif ( 'layout' === $k ) {
+				$v = in_array( $v, array( 'kaart', 'lijst', 'tegels', 'tegels-hover' ), true ) ? $v : '';
 			} elseif ( 'cta_link' === $k ) {
 				$v = esc_url_raw( $v );
 			} elseif ( 'cta_blok' === $k ) {
@@ -98,6 +102,16 @@ class Fris_Projecten_Instellingen {
 		echo '<table class="form-table" role="presentation">';
 		foreach ( self::velden() as $k => $v ) {
 			$id = 'fp-' . $k;
+			if ( 'layout' === $k ) {
+				$huidig = $o[ $k ] ?? 'kaart';
+				$opties = '';
+				foreach ( array( 'kaart' => 'Kaart (foto boven, tekst eronder)', 'lijst' => 'Lijst (foto links, tekst rechts)', 'tegels' => 'Foto-tegels (titel over de foto)', 'tegels-hover' => 'Foto-tegels, tekst bij hover' ) as $w => $l ) {
+					$opties .= '<option value="' . esc_attr( $w ) . '"' . selected( $huidig, $w, false ) . '>' . esc_html( $l ) . '</option>';
+				}
+				printf( '<tr><th scope="row"><label for="%1$s">%2$s</label></th><td><select id="%1$s" name="%3$s[layout]">%4$s</select><p class="description">%5$s</p></td></tr>',
+					esc_attr( $id ), esc_html( $v[0] ), esc_attr( self::OPTIE ), $opties, esc_html( $v[2] ) ); // phpcs:ignore WordPress.Security.EscapeOutput
+				continue;
+			}
 			if ( 'header' === $k ) {
 				$huidig = $o[ $k ] ?? 'compact';
 				printf( '<tr><th scope="row"><label for="%1$s">%2$s</label></th><td><select id="%1$s" name="%3$s[header]"><option value="compact"%4$s>Compact (foto naast de tekst)</option><option value="visueel"%5$s>Visueel (foto over de hele breedte)</option></select><p class="description">%6$s</p></td></tr>',

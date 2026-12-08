@@ -73,9 +73,30 @@ class Fris_Projecten_Detail {
 			. '.fp-hero--visueel .fp-meta{color:inherit}.fp-hero--visueel .fp-meta span{opacity:.8}'
 			. '.fp-quote{margin:var(--space-lg,2rem) 0 0;padding-left:var(--space-md,1.25rem);border-left:4px solid var(--primary,currentColor);font-size:1.25em}'
 			. '.fp-quote cite{display:block;margin-top:.5rem;font-size:var(--text-sm,.875rem);font-style:normal;font-weight:600}'
-			. '.fp-kaart{display:flex;flex-direction:column;gap:var(--space-sm,.75rem);color:inherit;text-decoration:none}'
-			. '.fp-kaart:hover h3{color:var(--primary)}.fp-kaart h3,.fp-kaart p{margin:0}'
-			. '.fp-plaats{font-size:var(--text-sm,.875rem);font-weight:600;color:var(--ink-soft,#555)}'
+			. '.fp-kaart{display:flex;flex-direction:column;color:inherit;text-decoration:none;overflow:hidden;position:relative;border-radius:var(--radius-lg,12px)}'
+			. '.fp-kaart__foto{overflow:hidden}.fp-kaart__foto img{display:block;width:100%;height:100%;object-fit:cover;border-radius:0;transition:transform 1.2s ease}'
+			. '.fp-kaart:hover .fp-kaart__foto img{transform:scale(1.05)}'
+			. '.fp-kaart__tekst{display:flex;flex-direction:column;gap:var(--space-xs,.5rem)}'
+			. '.fb-section .fp-kaart h3{margin:0;font-size:var(--text-lg,1.25rem);transition:color .2s ease}.fp-kaart p{margin:0}'
+			. '.fp-plaats{font-size:var(--text-sm,.875rem);font-weight:600;color:var(--ink-soft,#555)}.fp-intro{color:var(--ink-soft,#555)}'
+			. '.fp-kaart--kaart,.fp-kaart--lijst{background:var(--surface,#fff);border:1px solid var(--line,#e5e5e5);color:var(--ink,inherit)}'
+			. '.fb-section .fp-kaart--kaart:hover h3,.fb-section .fp-kaart--lijst:hover h3{color:var(--primary)}'
+			. '.fp-kaart--kaart .fp-kaart__foto{aspect-ratio:4/3}.fp-kaart--kaart .fp-kaart__tekst{padding:var(--space-lg,1.5rem)}'
+			. '.fp-lijst{display:flex;flex-direction:column;gap:var(--space-lg,1.5rem)}'
+			. '.fp-kaart--lijst{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr)}.fp-kaart--lijst .fp-kaart__foto{aspect-ratio:4/3}'
+			. '.fp-kaart--lijst .fp-kaart__tekst{justify-content:center;padding:var(--space-xl,2.5rem)}.fb-section .fp-kaart--lijst h3{font-size:var(--text-xl,1.5rem)}'
+			. '.fp-verder{font-weight:600;color:var(--primary);margin-top:var(--space-xs,.5rem)}'
+			. '@media (max-width:767px){.fp-kaart--lijst{grid-template-columns:minmax(0,1fr)}.fp-kaart--lijst .fp-kaart__tekst{padding:var(--space-lg,1.5rem)}}'
+			. '.fp-kaart--tegels,.fp-kaart--tegels-hover{display:block;aspect-ratio:4/3;background:var(--ink,#111);color:#fff}'
+			. '.fp-kaart--tegels:hover,.fp-kaart--tegels-hover:hover,.fp-kaart--tegels:focus,.fp-kaart--tegels-hover:focus{color:#fff}'
+			. '.fp-kaart--tegels .fp-kaart__foto,.fp-kaart--tegels-hover .fp-kaart__foto{position:absolute;inset:0}'
+			. '.fp-kaart--tegels .fp-kaart__tekst,.fp-kaart--tegels-hover .fp-kaart__tekst{position:absolute;left:0;right:0;bottom:0;z-index:1;padding:var(--space-xl,2.5rem) var(--space-lg,1.5rem) var(--space-lg,1.5rem);background:linear-gradient(to top,rgba(0,0,0,.78) 0%,rgba(0,0,0,.45) 60%,rgba(0,0,0,0) 100%)}'
+			. '.fb-section .fp-kaart--tegels h3,.fb-section .fp-kaart--tegels-hover h3,.fp-kaart--tegels p,.fp-kaart--tegels-hover p{color:#fff}'
+			. '.fp-kaart--tegels .fp-plaats,.fp-kaart--tegels-hover .fp-plaats{opacity:.85}.fp-kaart--tegels .fp-intro{display:none}'
+			. '.fp-kaart--tegels-hover .fp-intro{font-size:var(--text-sm,.875rem);opacity:.9}'
+			. '.fp-kaart--tegels-hover .fp-kaart__tekst{background:linear-gradient(to top,rgba(0,0,0,.88) 0%,rgba(0,0,0,.7) 65%,rgba(0,0,0,.35) 100%);transform:translateY(100%);opacity:0;transition:transform .45s ease,opacity .3s ease}'
+			. '.fp-kaart--tegels-hover:hover .fp-kaart__tekst,.fp-kaart--tegels-hover:focus-visible .fp-kaart__tekst{transform:none;opacity:1}'
+			. '@media (hover:none){.fp-kaart--tegels-hover .fp-kaart__tekst{transform:none;opacity:1}.fp-kaart--tegels-hover .fp-intro{display:none}}'
 			. '.fp-inhoud h2{font-size:var(--text-2xl,1.75rem);margin-top:var(--space-lg,2rem)}'
 			. '</style>';
 	}
@@ -85,16 +106,24 @@ class Fris_Projecten_Detail {
 		return ( $t && ! is_wp_error( $t ) ) ? wp_list_pluck( $t, 'name' ) : array();
 	}
 
-	/** Kaart zoals de query-sectie in de bouwset (beeld, titel, locatie, intro). */
+	/** Kaart zoals de query-sectie in de bouwset; layout uit Projecten > Instellingen (kaart, lijst, tegels, tegels-hover). */
 	public static function kaart( $id ) {
-		$beeld = get_the_post_thumbnail( $id, 'medium_large', array( 'loading' => 'lazy' ) );
-		$loc   = implode( ', ', self::namen( $id, 'locatie' ) );
-		return '<a class="fp-kaart" href="' . esc_url( get_permalink( $id ) ) . '">'
-			. ( $beeld ? '<div class="fb-frame">' . $beeld . '</div>' : '' )
-			. '<h3>' . esc_html( get_the_title( $id ) ) . '</h3>'
+		$layout = self::layout();
+		$beeld  = get_the_post_thumbnail( $id, 'lijst' === $layout || 'kaart' === $layout ? 'medium_large' : 'large', array( 'loading' => 'lazy' ) );
+		$loc    = implode( ', ', self::namen( $id, 'locatie' ) );
+		return '<a class="fp-kaart fp-kaart--' . esc_attr( $layout ) . '" href="' . esc_url( get_permalink( $id ) ) . '">'
+			. ( $beeld ? '<div class="fp-kaart__foto">' . $beeld . '</div>' : '' )
+			. '<div class="fp-kaart__tekst">'
 			. ( $loc ? '<p class="fp-plaats">' . esc_html( $loc ) . '</p>' : '' )
-			. '<p>' . esc_html( get_the_excerpt( $id ) ) . '</p>'
-			. '</a>';
+			. '<h3>' . esc_html( get_the_title( $id ) ) . '</h3>'
+			. '<p class="fp-intro">' . esc_html( get_the_excerpt( $id ) ) . '</p>'
+			. ( 'lijst' === $layout ? '<span class="fp-verder">' . esc_html( Fris_Projecten_Instellingen::tekst( 'bekijk' ) ) . ' &rarr;</span>' : '' )
+			. '</div></a>';
+	}
+
+	public static function layout() {
+		$l = Fris_Projecten_Instellingen::tekst( 'layout' );
+		return in_array( $l, array( 'kaart', 'lijst', 'tegels', 'tegels-hover' ), true ) ? $l : 'kaart';
 	}
 
 	/**
@@ -172,7 +201,7 @@ class Fris_Projecten_Detail {
 		}
 		$meer = get_posts( $args );
 		if ( $meer ) {
-			$uit .= '<section class="fb-section"><div class="fb-container fb-projects"><h2>' . esc_html( Fris_Projecten_Instellingen::tekst( 'meer' ) ) . '</h2><div class="fb-grid-3" style="margin-top:var(--space-lg)">'
+			$uit .= '<section class="fb-section"><div class="fb-container"><h2>' . esc_html( Fris_Projecten_Instellingen::tekst( 'meer' ) ) . '</h2><div class="' . ( 'lijst' === self::layout() ? 'fp-lijst' : 'fb-grid-3' ) . '" style="margin-top:var(--space-lg)">'
 				. implode( '', array_map( array( __CLASS__, 'kaart' ), wp_list_pluck( $meer, 'ID' ) ) )
 				. '</div></div></section>';
 		}

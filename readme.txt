@@ -1,5 +1,5 @@
 === Fris Projecten ===
-Version: 1.3.4
+Version: 1.4.0
 
 Projecten (portfolio) voor de ZZP-sites van Fris Online.
 
@@ -12,5 +12,6 @@ Projecten (portfolio) voor de ZZP-sites van Fris Online.
 * Teksten op de projectpagina (titels, labels, CTA) aan te passen onder Projecten > Instellingen; fototitel ook per project (fp_fotos_titel).
 * Header van de projectpagina: compact (foto ernaast) of visueel (foto over de hele breedte), per site en per project; visueel valt terug op compact bij een foto < 1400px.
 * Galerijen in een project worden een carrousel met lightbox (eigen sectie onder de tekst).
+* "Meer projecten" onder een project in dezelfde layout als de site: kaart, lijst, tegels of tegels-hover (Projecten > Instellingen; de bouwset zet dit bij de import).
 
 Updates: release met fris-bouwset/tools/plugin-release.py ../fris-projecten --github=FrisOnline/fris-projecten
