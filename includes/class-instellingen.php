@@ -13,6 +13,7 @@ class Fris_Projecten_Instellingen {
 	/** sleutel => array( label, standaard, uitleg ) */
 	public static function velden() {
 		return array(
+			'header'        => array( 'Type header', 'compact', 'Compact: foto naast de tekst. Visueel: foto over de hele breedte achter de titel (alleen als de foto minstens 1400px breed is, anders automatisch compact). Per project te overschrijven.' ),
 			'fotos'         => array( 'Titel fotosectie', "Foto's van dit project", 'Boven de carrousel. Per project te overschrijven.' ),
 			'meer'          => array( 'Titel meer projecten', 'Meer projecten', 'Boven de andere projecten met dezelfde dienst.' ),
 			'resultaat'     => array( 'Titel resultaat', 'Het resultaat', '' ),
@@ -55,7 +56,9 @@ class Fris_Projecten_Instellingen {
 		$uit = array();
 		foreach ( array_keys( self::velden() ) as $k ) {
 			$v = isset( $in[ $k ] ) ? trim( wp_unslash( (string) $in[ $k ] ) ) : '';
-			if ( 'cta_link' === $k ) {
+			if ( 'header' === $k ) {
+				$v = in_array( $v, array( 'compact', 'visueel' ), true ) ? $v : '';
+			} elseif ( 'cta_link' === $k ) {
 				$v = esc_url_raw( $v );
 			} elseif ( 'cta_blok' === $k ) {
 				$v = $v ? (string) absint( $v ) : '';
@@ -95,6 +98,12 @@ class Fris_Projecten_Instellingen {
 		echo '<table class="form-table" role="presentation">';
 		foreach ( self::velden() as $k => $v ) {
 			$id = 'fp-' . $k;
+			if ( 'header' === $k ) {
+				$huidig = $o[ $k ] ?? 'compact';
+				printf( '<tr><th scope="row"><label for="%1$s">%2$s</label></th><td><select id="%1$s" name="%3$s[header]"><option value="compact"%4$s>Compact (foto naast de tekst)</option><option value="visueel"%5$s>Visueel (foto over de hele breedte)</option></select><p class="description">%6$s</p></td></tr>',
+					esc_attr( $id ), esc_html( $v[0] ), esc_attr( self::OPTIE ), selected( $huidig, 'compact', false ), selected( $huidig, 'visueel', false ), esc_html( $v[2] ) );
+				continue;
+			}
 			printf(
 				'<tr><th scope="row"><label for="%1$s">%2$s</label></th><td><input type="text" class="regular-text" id="%1$s" name="%3$s[%4$s]" value="%5$s" placeholder="%6$s">%7$s</td></tr>',
 				esc_attr( $id ), esc_html( $v[0] ), esc_attr( self::OPTIE ), esc_attr( $k ),

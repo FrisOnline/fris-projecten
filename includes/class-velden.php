@@ -16,6 +16,7 @@ class Fris_Projecten_Velden {
 		'fp_resultaat'    => array( 'Resultaat', 'textarea', 'Wat het opleverde, in een paar zinnen. Alleen echte resultaten.' ),
 		'fp_quote'        => array( 'Klantquote', 'textarea', 'Optioneel: letterlijke uitspraak van de klant.' ),
 		'fp_quote_naam'   => array( 'Naam bij de quote', 'text', 'Bijvoorbeeld "Familie de Vries, Gouda".' ),
+		'fp_header'       => array( 'Type header', 'select', 'Standaard = de keuze onder Projecten > Instellingen. Visueel valt automatisch terug op compact als de uitgelichte afbeelding kleiner is dan 1400px breed.' ),
 		'fp_fotos_titel'  => array( 'Titel fotosectie', 'text', 'Optioneel: eigen titel boven de foto\'s van dit project. Leeg = de titel uit Projecten > Instellingen.' ),
 		'fp_oude_url'     => array( 'Oude URL', 'url', 'Adres van dit project op de vorige website. Wordt automatisch 301-doorgestuurd naar deze pagina.' ),
 	);
@@ -55,6 +56,12 @@ class Fris_Projecten_Velden {
 			if ( 'textarea' === $v[1] ) {
 				$veld['rows']      = 'fp_intro' === $k ? 2 : 4;
 				$veld['new_lines'] = '';
+			}
+			if ( 'select' === $v[1] ) {
+				$veld['choices']       = array( '' => 'Standaard (instellingen)', 'compact' => 'Compact: foto naast de tekst', 'visueel' => 'Visueel: foto over de hele breedte' );
+				$veld['default_value'] = '';
+				$veld['allow_null']    = 0;
+				$veld['ui']            = 0;
 			}
 			if ( 'fp_intro' === $k ) {
 				$veld['maxlength'] = 200;

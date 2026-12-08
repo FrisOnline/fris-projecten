@@ -68,6 +68,7 @@ class Fris_Projecten_Detail {
 			. '.fp-inhoud>*+*{margin-top:var(--space-md,1.25rem)}'
 						. '.fp-meta{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;list-style:none;margin:var(--space-md,1.25rem) 0 0;padding:0;font-weight:600;color:var(--ink-soft,#555)}'
 			. '.fp-meta span{display:block;font-size:var(--text-sm,.875rem);font-weight:400}'
+			. '.fp-hero--visueel .fp-meta{color:inherit}.fp-hero--visueel .fp-meta span{opacity:.8}'
 			. '.fp-quote{margin:var(--space-lg,2rem) 0 0;padding-left:var(--space-md,1.25rem);border-left:4px solid var(--primary,currentColor);font-size:1.25em}'
 			. '.fp-quote cite{display:block;margin-top:.5rem;font-size:var(--text-sm,.875rem);font-style:normal;font-weight:600}'
 			. '.fp-kaart{display:flex;flex-direction:column;gap:var(--space-sm,.75rem);color:inherit;text-decoration:none}'
@@ -94,6 +95,19 @@ class Fris_Projecten_Detail {
 			. '</a>';
 	}
 
+	/**
+	 * 'visueel' of 'compact': keuze per project (fp_header) > instelling > compact.
+	 * Visueel alleen met een uitgelichte afbeelding van minstens 1400px breed (filter fris_projecten_min_breedte).
+	 */
+	public static function header_type( $id ) {
+		$keuze = get_post_meta( $id, 'fp_header', true ) ?: Fris_Projecten_Instellingen::tekst( 'header' );
+		if ( 'visueel' !== $keuze ) {
+			return 'compact';
+		}
+		$img = wp_get_attachment_image_src( (int) get_post_thumbnail_id( $id ), 'full' );
+		return ( $img && (int) $img[1] >= (int) apply_filters( 'fris_projecten_min_breedte', 1400 ) ) ? 'visueel' : 'compact';
+	}
+
 	private static function link( $l ) {
 		return preg_match( '#^https?://#i', $l ) ? $l : home_url( '/' . ltrim( $l, '/' ) );
 	}
@@ -115,16 +129,22 @@ class Fris_Projecten_Detail {
 		}
 
 		$diensten = self::namen( $id, 'dienst' );
-		$beeld    = get_the_post_thumbnail( $id, 'large' );
-		$uit      = '<section class="fb-section fb-section--light"><div class="fb-container fb-split">'
-			. '<div>'
-			. ( $diensten ? '<p class="fb-eyebrow">' . esc_html( implode( ' · ', $diensten ) ) . '</p>' : '' )
+		$kop      = ( $diensten ? '<p class="fb-eyebrow">' . esc_html( implode( ' · ', $diensten ) ) . '</p>' : '' )
 			. '<h1>' . esc_html( get_the_title( $id ) ) . '</h1>'
 			. ( $m( 'fp_intro' ) ? '<p class="fb-lead">' . esc_html( $m( 'fp_intro' ) ) . '</p>' : '' )
-			. ( $meta_html ? '<ul class="fp-meta">' . $meta_html . '</ul>' : '' )
-			. '</div>'
-			. ( $beeld ? '<div class="fb-frame">' . $beeld . '</div>' : '' )
-			. '</div></section>';
+			. ( $meta_html ? '<ul class="fp-meta">' . $meta_html . '</ul>' : '' );
+		if ( 'visueel' === self::header_type( $id ) ) {
+			// foto over de hele breedte achter de titel (zelfde opbouw als de bouwset-hero 'foto-achtergrond')
+			$uit = '<section class="fb-section fb-hero fb-hero--bg-image fp-hero--visueel">'
+				. get_the_post_thumbnail( $id, 'full', array( 'loading' => 'eager', 'fetchpriority' => 'high', 'decoding' => 'async', 'sizes' => '100vw' ) )
+				. '<div class="fb-container"><div>' . $kop . '</div></div></section>';
+		} else {
+			$beeld = get_the_post_thumbnail( $id, 'large' );
+			$uit   = '<section class="fb-section fb-section--light"><div class="fb-container fb-split">'
+				. '<div>' . $kop . '</div>'
+				. ( $beeld ? '<div class="fb-frame">' . $beeld . '</div>' : '' )
+				. '</div></section>';
+		}
 
 		if ( trim( wp_strip_all_tags( $content ) ) || false !== strpos( $content, '<img' ) ) {
 			$uit .= '<section class="fb-section"><div class="fb-container"><div class="fp-inhoud">' . $content . '</div></div></section>';

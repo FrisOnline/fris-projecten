@@ -1,5 +1,5 @@
 === Fris Projecten ===
-Version: 1.2.0
+Version: 1.3.0
 
 Projecten (portfolio) voor de ZZP-sites van Fris Online.
 
@@ -10,6 +10,7 @@ Projecten (portfolio) voor de ZZP-sites van Fris Online.
 * GenerateBlocks-query met data-fp="alle" of "auto" (zie includes/class-query.php); sectie met data-fp="sectie" verdwijnt als er geen projecten zijn.
 * 301 van fp_oude_url naar het project.
 * Teksten op de projectpagina (titels, labels, CTA) aan te passen onder Projecten > Instellingen; fototitel ook per project (fp_fotos_titel).
+* Header van de projectpagina: compact (foto ernaast) of visueel (foto over de hele breedte), per site en per project; visueel valt terug op compact bij een foto < 1400px.
 * Galerijen in een project worden een carrousel met lightbox (eigen sectie onder de tekst).
 
 Updates: release met fris-bouwset/tools/plugin-release.py ../fris-projecten --github=FrisOnline/fris-projecten
