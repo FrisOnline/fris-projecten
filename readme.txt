@@ -1,5 +1,5 @@
 === Fris Projecten ===
-Version: 1.0.1
+Version: 1.1.0
 
 Projecten (portfolio) voor de ZZP-sites van Fris Online.
 
@@ -9,5 +9,6 @@ Projecten (portfolio) voor de ZZP-sites van Fris Online.
 * Term-veld fp_pagina: koppelt een dienst/locatie aan een pagina (leeg = pagina met dezelfde slug).
 * GenerateBlocks-query met data-fp="alle" of "auto" (zie includes/class-query.php); sectie met data-fp="sectie" verdwijnt als er geen projecten zijn.
 * 301 van fp_oude_url naar het project.
+* Galerijen in een project worden een carrousel met lightbox (eigen sectie onder de tekst).
 
 Updates: release met fris-bouwset/tools/plugin-release.py ../fris-projecten --github=FrisOnline/fris-projecten

@@ -5,7 +5,7 @@
  * De generatepress-ai-validator laat geen post_meta-tags toe en kan geen template per post type
  * plaatsen, daarom bouwt de plugin de projectpagina zelf op met de fb-classes van de site:
  *   kop (dienst, titel, intro, locatie/jaar/opdrachtgever, uitgelichte afbeelding)
- *   inhoud uit de editor (tekst, galerij)
+ *   inhoud uit de editor (tekst); galerijen worden een carrousel met lightbox (class-carrousel.php)
  *   resultaat + klantquote (als ingevuld)
  *   meer projecten met dezelfde dienst
  *   afsluitende CTA: herbruikbaar blok uit optie fris_projecten_cta (wp_block-ID), anders een standaardband
@@ -65,8 +65,7 @@ class Fris_Projecten_Detail {
 			. '.single-project .inside-article{padding:0}'
 			. '.fp-inhoud{max-width:var(--container-narrow,760px);margin-inline:auto}'
 			. '.fp-inhoud>*+*{margin-top:var(--space-md,1.25rem)}'
-			. '.fp-inhoud .wp-block-gallery{margin-top:var(--space-lg,2rem)}'
-			. '.fp-meta{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;list-style:none;margin:var(--space-md,1.25rem) 0 0;padding:0;font-weight:600;color:var(--ink-soft,#555)}'
+						. '.fp-meta{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;list-style:none;margin:var(--space-md,1.25rem) 0 0;padding:0;font-weight:600;color:var(--ink-soft,#555)}'
 			. '.fp-meta span{display:block;font-size:var(--text-sm,.875rem);font-weight:400}'
 			. '.fp-quote{margin:var(--space-lg,2rem) 0 0;padding-left:var(--space-md,1.25rem);border-left:4px solid var(--primary,currentColor);font-size:1.25em}'
 			. '.fp-quote cite{display:block;margin-top:.5rem;font-size:var(--text-sm,.875rem);font-style:normal;font-weight:600}'
@@ -125,6 +124,8 @@ class Fris_Projecten_Detail {
 		if ( trim( wp_strip_all_tags( $content ) ) || false !== strpos( $content, '<img' ) ) {
 			$uit .= '<section class="fb-section"><div class="fb-container"><div class="fp-inhoud">' . $content . '</div></div></section>';
 		}
+
+		$uit .= Fris_Projecten_Carrousel::html(); // foto's uit de galerij(en) in de tekst
 
 		if ( $m( 'fp_resultaat' ) || $m( 'fp_quote' ) ) {
 			$uit .= '<section class="fb-section fb-section--light"><div class="fb-container"><div class="fp-inhoud">'
