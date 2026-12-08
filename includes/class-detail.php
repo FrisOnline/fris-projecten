@@ -105,7 +105,11 @@ class Fris_Projecten_Detail {
 			return 'compact';
 		}
 		$img = wp_get_attachment_image_src( (int) get_post_thumbnail_id( $id ), 'full' );
-		return ( $img && (int) $img[1] >= (int) apply_filters( 'fris_projecten_min_breedte', 1400 ) ) ? 'visueel' : 'compact';
+		return ( $img && (int) $img[1] >= self::min_breedte() ) ? 'visueel' : 'compact';
+	}
+
+	public static function min_breedte() {
+		return (int) apply_filters( 'fris_projecten_min_breedte', 1400 );
 	}
 
 	private static function link( $l ) {

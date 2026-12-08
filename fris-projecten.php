@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Fris Projecten
  * Description:       Projecten (portfolio) met diensten en locaties. Toont automatisch de juiste projecten op dienst- en locatiepagina's via een GenerateBlocks-query, met ACF-velden en 301's vanaf oude project-URL's.
- * Version:           1.3.1
+ * Version:           1.3.2
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Fris Online
@@ -11,7 +11,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'FRIS_PROJECTEN_VERSION', '1.3.1' );
+define( 'FRIS_PROJECTEN_VERSION', '1.3.2' );
 define( 'FRIS_PROJECTEN_FILE', __FILE__ );
 define( 'FRIS_PROJECTEN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FRIS_PROJECTEN_URL', plugin_dir_url( __FILE__ ) );

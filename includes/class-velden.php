@@ -25,6 +25,8 @@ class Fris_Projecten_Velden {
 		add_action( 'init', array( __CLASS__, 'meta' ) );
 		add_action( 'acf/init', array( __CLASS__, 'acf' ) );
 		add_action( 'admin_notices', array( __CLASS__, 'melding' ) );
+		add_action( 'enqueue_block_editor_assets', array( __CLASS__, 'editor_js' ) );
+		add_filter( 'acf/load_field/name=fp_header', array( __CLASS__, 'header_uitleg' ) );
 	}
 
 	public static function meta() {
@@ -103,5 +105,35 @@ class Fris_Projecten_Velden {
 		if ( $s && 'project' === $s->post_type && ! function_exists( 'acf_add_local_field_group' ) ) {
 			echo '<div class="notice notice-warning"><p><strong>Fris Projecten:</strong> activeer Advanced Custom Fields om de projectvelden (intro, jaar, resultaat, quote) te kunnen invullen.</p></div>';
 		}
+	}
+
+	/** Blokeditor: live melding als 'visueel' gekozen is bij een te kleine (of geen) uitgelichte afbeelding. */
+	public static function editor_js() {
+		$s = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		if ( ! $s || 'project' !== $s->post_type ) {
+			return;
+		}
+		wp_enqueue_script( 'fris-projecten-editor', FRIS_PROJECTEN_URL . 'assets/editor.js', array( 'wp-data', 'wp-core-data', 'wp-notices', 'wp-editor' ), FRIS_PROJECTEN_VERSION, true );
+		wp_localize_script( 'fris-projecten-editor', 'frisProjectenEditor', array(
+			'site'    => Fris_Projecten_Instellingen::tekst( 'header' ),
+			'project' => (string) get_post_meta( (int) get_the_ID(), 'fp_header', true ),
+			'min'     => Fris_Projecten_Detail::min_breedte(),
+		) );
+	}
+
+	/** ACF-veld Type header: bij een te kleine foto de uitleg aanvullen met wat er nu gebeurt (ook zonder blokeditor). */
+	public static function header_uitleg( $field ) {
+		$id = (int) ( $_GET['post'] ?? 0 ); // phpcs:ignore WordPress.Security.NonceVerification
+		if ( ! $id || 'project' !== get_post_type( $id ) ) {
+			return $field;
+		}
+		$keuze = get_post_meta( $id, 'fp_header', true ) ?: Fris_Projecten_Instellingen::tekst( 'header' );
+		if ( 'visueel' === $keuze && 'compact' === Fris_Projecten_Detail::header_type( $id ) ) {
+			$img = wp_get_attachment_image_src( (int) get_post_thumbnail_id( $id ), 'full' );
+			$field['instructions'] .= ' <strong style="color:#b32d2e">Let op: ' . ( $img
+				? sprintf( 'de uitgelichte afbeelding is %dpx breed, minimaal %dpx nodig. Deze pagina toont nu de compacte header.', (int) $img[1], Fris_Projecten_Detail::min_breedte() )
+				: 'er is geen uitgelichte afbeelding. Deze pagina toont nu de compacte header.' ) . '</strong>';
+		}
+		return $field;
 	}
 }
