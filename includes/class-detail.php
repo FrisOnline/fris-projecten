@@ -8,7 +8,8 @@
  *   inhoud uit de editor (tekst); galerijen worden een carrousel met lightbox (class-carrousel.php)
  *   resultaat + klantquote (als ingevuld)
  *   meer projecten met dezelfde dienst
- *   afsluitende CTA: herbruikbaar blok uit optie fris_projecten_cta (wp_block-ID), anders een standaardband
+ *   afsluitende CTA: herbruikbaar blok (Projecten > Instellingen, CTA-blok), anders een standaardband
+ *   Alle vaste teksten zijn aan te passen onder Projecten > Instellingen (class-instellingen.php).
  *
  * Kaart-intro: de excerpt van een project geeft fp_intro terug, dus {{post_excerpt}} in een
  * GenerateBlocks-query toont de korte intro.
@@ -93,6 +94,10 @@ class Fris_Projecten_Detail {
 			. '</a>';
 	}
 
+	private static function link( $l ) {
+		return preg_match( '#^https?://#i', $l ) ? $l : home_url( '/' . ltrim( $l, '/' ) );
+	}
+
 	public static function pagina( $content ) {
 		if ( ! self::hier() || ! in_the_loop() || ! is_main_query() || get_the_ID() !== get_queried_object_id() ) {
 			return $content;
@@ -101,9 +106,9 @@ class Fris_Projecten_Detail {
 		$m  = function ( $k ) use ( $id ) { return trim( (string) get_post_meta( $id, $k, true ) ); };
 
 		$meta = array();
-		if ( $loc = implode( ', ', self::namen( $id, 'locatie' ) ) ) { $meta['Locatie'] = $loc; }
-		if ( $m( 'fp_jaar' ) ) { $meta['Jaar'] = $m( 'fp_jaar' ); }
-		if ( $m( 'fp_opdrachtgever' ) ) { $meta['Opdrachtgever'] = $m( 'fp_opdrachtgever' ); }
+		if ( $loc = implode( ', ', self::namen( $id, 'locatie' ) ) ) { $meta[ Fris_Projecten_Instellingen::tekst( 'locatie' ) ] = $loc; }
+		if ( $m( 'fp_jaar' ) ) { $meta[ Fris_Projecten_Instellingen::tekst( 'jaar' ) ] = $m( 'fp_jaar' ); }
+		if ( $m( 'fp_opdrachtgever' ) ) { $meta[ Fris_Projecten_Instellingen::tekst( 'opdrachtgever' ) ] = $m( 'fp_opdrachtgever' ); }
 		$meta_html = '';
 		foreach ( $meta as $k => $v ) {
 			$meta_html .= '<li><span>' . esc_html( $k ) . '</span>' . esc_html( $v ) . '</li>';
@@ -125,11 +130,11 @@ class Fris_Projecten_Detail {
 			$uit .= '<section class="fb-section"><div class="fb-container"><div class="fp-inhoud">' . $content . '</div></div></section>';
 		}
 
-		$uit .= Fris_Projecten_Carrousel::html(); // foto's uit de galerij(en) in de tekst
+		$uit .= Fris_Projecten_Carrousel::html( $m( 'fp_fotos_titel' ) ?: Fris_Projecten_Instellingen::tekst( 'fotos' ) ); // foto's uit de galerij(en) in de tekst
 
 		if ( $m( 'fp_resultaat' ) || $m( 'fp_quote' ) ) {
 			$uit .= '<section class="fb-section fb-section--light"><div class="fb-container"><div class="fp-inhoud">'
-				. ( $m( 'fp_resultaat' ) ? '<h2>Het resultaat</h2>' . wpautop( esc_html( $m( 'fp_resultaat' ) ) ) : '' )
+				. ( $m( 'fp_resultaat' ) ? '<h2>' . esc_html( Fris_Projecten_Instellingen::tekst( 'resultaat' ) ) . '</h2>' . wpautop( esc_html( $m( 'fp_resultaat' ) ) ) : '' )
 				. ( $m( 'fp_quote' ) ? '<blockquote class="fp-quote"><p>' . esc_html( $m( 'fp_quote' ) ) . '</p>' . ( $m( 'fp_quote_naam' ) ? '<cite>' . esc_html( $m( 'fp_quote_naam' ) ) . '</cite>' : '' ) . '</blockquote>' : '' )
 				. '</div></div></section>';
 		}
@@ -141,20 +146,20 @@ class Fris_Projecten_Detail {
 		}
 		$meer = get_posts( $args );
 		if ( $meer ) {
-			$uit .= '<section class="fb-section"><div class="fb-container fb-projects"><h2>Meer projecten</h2><div class="fb-grid-3" style="margin-top:var(--space-lg)">'
+			$uit .= '<section class="fb-section"><div class="fb-container fb-projects"><h2>' . esc_html( Fris_Projecten_Instellingen::tekst( 'meer' ) ) . '</h2><div class="fb-grid-3" style="margin-top:var(--space-lg)">'
 				. implode( '', array_map( array( __CLASS__, 'kaart' ), wp_list_pluck( $meer, 'ID' ) ) )
 				. '</div></div></section>';
 		}
 
-		$cta = (int) get_option( 'fris_projecten_cta' );
+		$cta = (int) Fris_Projecten_Instellingen::tekst( 'cta_blok' );
 		$blok = $cta ? get_post( $cta ) : null;
 		if ( $blok && 'publish' === $blok->post_status ) {
 			$uit .= do_blocks( $blok->post_content );
 		} else {
 			$uit .= '<section class="fb-section fb-section--primary fb-cta-band"><div class="fb-container" style="text-align:center">'
-				. '<h2>Ook zo\'n project laten uitvoeren?</h2>'
-				. '<p class="fb-lead">Vertel wat je in gedachten hebt, dan denken we graag met je mee.</p>'
-				. '<a class="fb-button fb-button--accent" href="' . esc_url( home_url( '/contact/' ) ) . '">Neem contact op</a>'
+				. '<h2>' . esc_html( Fris_Projecten_Instellingen::tekst( 'cta_titel' ) ) . '</h2>'
+				. '<p class="fb-lead">' . esc_html( Fris_Projecten_Instellingen::tekst( 'cta_tekst' ) ) . '</p>'
+				. '<a class="fb-button fb-button--accent" href="' . esc_url( self::link( Fris_Projecten_Instellingen::tekst( 'cta_link' ) ) ) . '">' . esc_html( Fris_Projecten_Instellingen::tekst( 'cta_knop' ) ) . '</a>'
 				. '</div></section>';
 		}
 		return $uit;

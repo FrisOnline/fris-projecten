@@ -16,6 +16,7 @@ class Fris_Projecten_Velden {
 		'fp_resultaat'    => array( 'Resultaat', 'textarea', 'Wat het opleverde, in een paar zinnen. Alleen echte resultaten.' ),
 		'fp_quote'        => array( 'Klantquote', 'textarea', 'Optioneel: letterlijke uitspraak van de klant.' ),
 		'fp_quote_naam'   => array( 'Naam bij de quote', 'text', 'Bijvoorbeeld "Familie de Vries, Gouda".' ),
+		'fp_fotos_titel'  => array( 'Titel fotosectie', 'text', 'Optioneel: eigen titel boven de foto\'s van dit project. Leeg = de titel uit Projecten > Instellingen.' ),
 		'fp_oude_url'     => array( 'Oude URL', 'url', 'Adres van dit project op de vorige website. Wordt automatisch 301-doorgestuurd naar deze pagina.' ),
 	);
 

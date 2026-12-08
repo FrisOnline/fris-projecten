@@ -50,7 +50,8 @@ class Fris_Projecten_Carrousel {
 	}
 
 	/** Sectie met de verzamelde foto's; leeg als er geen galerij was. */
-	public static function html( $titel = "Foto's van dit project" ) {
+	public static function html( $titel = '' ) {
+		$titel = $titel ?: Fris_Projecten_Instellingen::tekst( 'fotos' );
 		$ids = self::$ids;
 		self::$ids = array();
 		if ( ! $ids ) {
