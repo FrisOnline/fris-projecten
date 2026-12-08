@@ -5,8 +5,9 @@
  * De generatepress-ai-validator laat geen post_meta-tags toe en kan geen template per post type
  * plaatsen, daarom bouwt de plugin de projectpagina zelf op met de fb-classes van de site:
  *   kop (dienst, titel, intro, locatie/jaar/opdrachtgever, uitgelichte afbeelding)
- *   inhoud uit de editor (tekst); galerijen worden een carrousel met lightbox (class-carrousel.php)
+ *   inhoud uit de editor (tekst)
  *   resultaat + klantquote (als ingevuld)
+ *   foto's: galerijen uit de tekst worden een carrousel met lightbox (class-carrousel.php), altijd na alle tekst
  *   meer projecten met dezelfde dienst
  *   afsluitende CTA: herbruikbaar blok (Projecten > Instellingen, CTA-blok), anders een standaardband
  *   Alle vaste teksten zijn aan te passen onder Projecten > Instellingen (class-instellingen.php).
@@ -65,6 +66,7 @@ class Fris_Projecten_Detail {
 			. '.single-project .featured-image.page-header-image-single,.single-project .entry-header{display:none}'
 			. '.single-project .inside-article{padding:0}.single-project .entry-content{margin-top:0}'
 			. '.fp-inhoud{max-width:var(--container-narrow,760px);margin-inline:auto}'
+			. '.fb-section+.fp-resultaat{padding-top:0}'
 			. '.fp-inhoud>*+*{margin-top:var(--space-md,1.25rem)}'
 						. '.fp-meta{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;list-style:none;margin:var(--space-md,1.25rem) 0 0;padding:0;font-weight:600;color:var(--ink-soft,#555)}'
 			. '.fp-meta span{display:block;font-size:var(--text-sm,.875rem);font-weight:400}'
@@ -154,14 +156,14 @@ class Fris_Projecten_Detail {
 			$uit .= '<section class="fb-section"><div class="fb-container"><div class="fp-inhoud">' . $content . '</div></div></section>';
 		}
 
-		$uit .= Fris_Projecten_Carrousel::html( $m( 'fp_fotos_titel' ) ?: Fris_Projecten_Instellingen::tekst( 'fotos' ) ); // foto's uit de galerij(en) in de tekst
-
 		if ( $m( 'fp_resultaat' ) || $m( 'fp_quote' ) ) {
-			$uit .= '<section class="fb-section fb-section--light"><div class="fb-container"><div class="fp-inhoud">'
+			$uit .= '<section class="fb-section fp-resultaat"><div class="fb-container"><div class="fp-inhoud">'
 				. ( $m( 'fp_resultaat' ) ? '<h2>' . esc_html( Fris_Projecten_Instellingen::tekst( 'resultaat' ) ) . '</h2>' . wpautop( esc_html( $m( 'fp_resultaat' ) ) ) : '' )
 				. ( $m( 'fp_quote' ) ? '<blockquote class="fp-quote"><p>' . esc_html( $m( 'fp_quote' ) ) . '</p>' . ( $m( 'fp_quote_naam' ) ? '<cite>' . esc_html( $m( 'fp_quote_naam' ) ) . '</cite>' : '' ) . '</blockquote>' : '' )
 				. '</div></div></section>';
 		}
+
+		$uit .= Fris_Projecten_Carrousel::html( $m( 'fp_fotos_titel' ) ?: Fris_Projecten_Instellingen::tekst( 'fotos' ) ); // foto's pas na alle tekst
 
 		$args = array( 'post_type' => 'project', 'post_status' => 'publish', 'posts_per_page' => 3, 'post__not_in' => array( $id ), 'no_found_rows' => true );
 		$dids = wp_get_object_terms( $id, 'dienst', array( 'fields' => 'ids' ) );
