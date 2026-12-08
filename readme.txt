@@ -1,5 +1,5 @@
 === Fris Projecten ===
-Version: 1.3.2
+Version: 1.3.3
 
 Projecten (portfolio) voor de ZZP-sites van Fris Online.
 

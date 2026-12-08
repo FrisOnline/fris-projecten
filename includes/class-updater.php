@@ -18,6 +18,9 @@ class Fris_Projecten_Updater {
 		add_filter( 'plugins_api', array( __CLASS__, 'info' ), 10, 3 );
 		add_filter( 'auto_update_plugin', array( __CLASS__, 'auto' ), 10, 2 );
 		add_action( 'upgrader_process_complete', function () { delete_transient( self::CACHE ); } );
+		// Op Dashboard > Updates en Plugins altijd vers ophalen (WordPress zelf controleert daar hooguit 1x per minuut / uur).
+		add_action( 'load-update-core.php', function () { delete_transient( self::CACHE ); }, 1 );
+		add_action( 'load-plugins.php', function () { delete_transient( self::CACHE ); }, 1 );
 	}
 
 	private static function basename() {
