@@ -63,7 +63,7 @@ class Fris_Projecten_Detail {
 		}
 		echo '<style id="fris-projecten">'
 			. '.single-project .featured-image.page-header-image-single,.single-project .entry-header{display:none}'
-			. '.single-project .inside-article{padding:0}'
+			. '.single-project .inside-article{padding:0}.single-project .entry-content{margin-top:0}'
 			. '.fp-inhoud{max-width:var(--container-narrow,760px);margin-inline:auto}'
 			. '.fp-inhoud>*+*{margin-top:var(--space-md,1.25rem)}'
 						. '.fp-meta{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;list-style:none;margin:var(--space-md,1.25rem) 0 0;padding:0;font-weight:600;color:var(--ink-soft,#555)}'
