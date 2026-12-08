@@ -25,6 +25,10 @@ class Fris_Projecten_Updater {
 	}
 
 	private static function manifest() {
+		// 'Opnieuw controleren' (update-core.php?force-check=1) moet de cache overslaan.
+		if ( is_admin() && ! empty( $_GET['force-check'] ) && current_user_can( 'update_plugins' ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+			delete_transient( self::CACHE );
+		}
 		$m = get_transient( self::CACHE );
 		if ( false === $m ) {
 			$r = wp_remote_get( FRIS_PROJECTEN_UPDATE_URL, array( 'timeout' => 8 ) );
