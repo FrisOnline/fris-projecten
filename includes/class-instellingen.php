@@ -22,6 +22,8 @@ class Fris_Projecten_Instellingen {
 			'locatie'       => array( 'Label locatie', 'Locatie', '' ),
 			'jaar'          => array( 'Label jaar', 'Jaar', '' ),
 			'opdrachtgever' => array( 'Label opdrachtgever', 'Opdrachtgever', '' ),
+			'prijs'         => array( 'Label prijs', 'Prijsindicatie', 'Op de projectpagina. De prijs vul je per project in; zonder prijs wordt er niets getoond.' ),
+			'prijs_btw'     => array( 'Toevoeging achter de prijs', '', 'Optioneel, bv. "incl. btw". Komt achter elke projectprijs, ook op de kaarten.' ),
 			'cta_titel'     => array( 'CTA: titel', "Ook zo'n project laten uitvoeren?", 'Standaardband onderaan, alleen als er geen CTA-blok is gekozen.' ),
 			'cta_tekst'     => array( 'CTA: tekst', 'Vertel wat je in gedachten hebt, dan denken we graag met je mee.', 'Let op je/u van de site.' ),
 			'cta_knop'      => array( 'CTA: knoptekst', 'Neem contact op', '' ),

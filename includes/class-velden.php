@@ -13,6 +13,8 @@ class Fris_Projecten_Velden {
 		'fp_intro'        => array( 'Korte intro', 'textarea', 'Eén of twee zinnen voor de projectkaart op dienst- en locatiepagina\'s (max. ~160 tekens).' ),
 		'fp_opdrachtgever'=> array( 'Opdrachtgever', 'text', 'Optioneel. Alleen invullen als de klant dat goedvindt.' ),
 		'fp_jaar'         => array( 'Jaar', 'text', 'Bijvoorbeeld 2025.' ),
+		'fp_prijs_van'    => array( 'Prijs vanaf (€)', 'number', 'Optioneel, hele euro\'s zonder punten, bv. 2500. Alleen dit veld = "vanaf € 2.500". Beide velden leeg = geen prijs op de site.' ),
+		'fp_prijs_tot'    => array( 'Prijs tot (€)', 'number', 'Optioneel. Samen met "vanaf" = "€ 2.500 tot € 5.000". Alleen dit veld = "tot € 5.000". Zelfde bedrag in beide velden = één vaste prijs.' ),
 		'fp_resultaat'    => array( 'Resultaat', 'textarea', 'Wat het opleverde, in een paar zinnen. Alleen echte resultaten.' ),
 		'fp_quote'        => array( 'Klantquote', 'textarea', 'Optioneel: letterlijke uitspraak van de klant.' ),
 		'fp_quote_naam'   => array( 'Naam bij de quote', 'text', 'Bijvoorbeeld "Familie de Vries, Gouda".' ),
@@ -31,12 +33,16 @@ class Fris_Projecten_Velden {
 
 	public static function meta() {
 		foreach ( array_keys( self::POST ) as $k ) {
-			register_post_meta( 'project', $k, array(
+			$meta = array(
 				'type'          => 'string',
 				'single'        => true,
 				'show_in_rest'  => true,
 				'auth_callback' => function () { return current_user_can( 'edit_posts' ); },
-			) );
+			);
+			if ( 'number' === self::POST[ $k ][1] ) {
+				$meta['sanitize_callback'] = array( 'Fris_Projecten_Prijs', 'schoon' );
+			}
+			register_post_meta( 'project', $k, $meta );
 		}
 		foreach ( array( 'dienst', 'locatie' ) as $tax ) {
 			register_term_meta( $tax, 'fp_pagina', array(
@@ -58,6 +64,12 @@ class Fris_Projecten_Velden {
 			if ( 'textarea' === $v[1] ) {
 				$veld['rows']      = 'fp_intro' === $k ? 2 : 4;
 				$veld['new_lines'] = '';
+			}
+			if ( 'number' === $v[1] ) {
+				$veld['min']     = 0;
+				$veld['step']    = 1;
+				$veld['prepend'] = '€';
+				$veld['wrapper'] = array( 'width' => '50' );
 			}
 			if ( 'select' === $v[1] ) {
 				$veld['choices']       = array( '' => 'Standaard (instellingen)', 'compact' => 'Compact: foto naast de tekst', 'visueel' => 'Visueel: foto over de hele breedte' );

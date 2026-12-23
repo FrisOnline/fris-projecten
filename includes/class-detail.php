@@ -4,7 +4,7 @@
  *
  * De generatepress-ai-validator laat geen post_meta-tags toe en kan geen template per post type
  * plaatsen, daarom bouwt de plugin de projectpagina zelf op met de fb-classes van de site:
- *   kop (dienst, titel, intro, locatie/jaar/opdrachtgever, uitgelichte afbeelding)
+ *   kop (dienst, titel, intro, locatie/jaar/prijs/opdrachtgever, uitgelichte afbeelding)
  *   inhoud uit de editor (tekst)
  *   resultaat + klantquote (als ingevuld)
  *   foto's: galerijen uit de tekst worden een carrousel met lightbox (class-carrousel.php), altijd na alle tekst
@@ -116,6 +116,7 @@ class Fris_Projecten_Detail {
 			. '<div class="fp-kaart__tekst">'
 			. ( $loc ? '<p class="fp-plaats">' . esc_html( $loc ) . '</p>' : '' )
 			. '<h3>' . esc_html( get_the_title( $id ) ) . '</h3>'
+			. Fris_Projecten_Prijs::regel( $id )
 			. '<p class="fp-intro">' . esc_html( get_the_excerpt( $id ) ) . '</p>'
 			. ( 'lijst' === $layout ? '<span class="fp-verder">' . esc_html( Fris_Projecten_Instellingen::tekst( 'bekijk' ) ) . ' &rarr;</span>' : '' )
 			. '</div></a>';
@@ -157,6 +158,7 @@ class Fris_Projecten_Detail {
 		$meta = array();
 		if ( $loc = implode( ', ', self::namen( $id, 'locatie' ) ) ) { $meta[ Fris_Projecten_Instellingen::tekst( 'locatie' ) ] = $loc; }
 		if ( $m( 'fp_jaar' ) ) { $meta[ Fris_Projecten_Instellingen::tekst( 'jaar' ) ] = $m( 'fp_jaar' ); }
+		if ( $prijs = Fris_Projecten_Prijs::tekst( $id ) ) { $meta[ Fris_Projecten_Instellingen::tekst( 'prijs' ) ] = $prijs; }
 		if ( $m( 'fp_opdrachtgever' ) ) { $meta[ Fris_Projecten_Instellingen::tekst( 'opdrachtgever' ) ] = $m( 'fp_opdrachtgever' ); }
 		$meta_html = '';
 		foreach ( $meta as $k => $v ) {
